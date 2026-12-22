@@ -238,7 +238,7 @@ function Steps({ db, now }: { db: Agenda; now: Now }) {
             {step === 2 && (
               <>
                 <SlotPicker db={db} now={now} date={draft.date} time={draft.time} onPick={(date, time) => set({ date, time })} />
-                <Actions note={slotFree ? when : 'Elige un día y una hora'}>
+                <Actions note={slotFree ? when : 'Elige un día y una hora'} className={`${styles.pick} ${slotFree ? '' : styles.waiting}`}>
                   <button type="button" className="btn btn-lg" disabled={!slotFree} onClick={() => go(3)}>Continuar</button>
                 </Actions>
               </>
@@ -310,9 +310,9 @@ function Steps({ db, now }: { db: Agenda; now: Now }) {
   );
 }
 
-function Actions({ note, children }: { note?: string; children: ReactNode }) {
+function Actions({ note, className = '', children }: { note?: string; className?: string; children: ReactNode }) {
   return (
-    <div className={styles.actions}>
+    <div className={`${styles.actions} ${className}`}>
       {note && <p aria-live="polite">{note}</p>}
       {children}
     </div>

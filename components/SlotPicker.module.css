@@ -1,9 +1,9 @@
 .root { container-type: inline-size; }
-.picker { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
-.calendar, .times { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.75rem; align-content: start; }
-.monthBar { display: flex; align-items: center; justify-content: space-between; }
+.picker { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0.25rem; }
+.monthBar, .foot { grid-column: 1 / 8; }
+.monthBar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.5rem; }
+.foot { display: grid; gap: 0.5rem; margin-top: 0.5rem; }
 .month { font: 700 1.15rem var(--display); }
-.grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0.25rem; }
 .weekday { text-align: center; font-size: 0.8rem; font-weight: 700; color: var(--suave); }
 
 .day {
@@ -30,7 +30,36 @@
 .keyFree::before { background: var(--celeste); border: 1px solid var(--turquesa); }
 .keyNone::before { border: 1px solid var(--borde); }
 
-.slots { display: grid; grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr)); gap: 0.5rem; }
+/* Las horas del día, abiertas bajo su semana. La punta señala el día tocado. */
+.times {
+  position: relative;
+  grid-column: 1 / -1;
+  display: grid;
+  gap: 0.75rem;
+  align-content: start;
+  margin-block: 0.5rem 0.75rem;
+  padding: 0.85rem 0.75rem;
+  border-radius: var(--r-m);
+  background: var(--celeste-suave);
+  /* Al mostrarse deja a la vista la semana de arriba y espacio para la barra de abajo. */
+  scroll-margin-block: 8.5rem 6rem;
+  animation: open 180ms var(--ease-out);
+}
+@keyframes open { from { opacity: 0; transform: translateY(-6px); } }
+.times::before {
+  content: '';
+  position: absolute;
+  top: -0.4rem;
+  left: calc((var(--col) + 0.5) * 100% / 7);
+  width: 0.9rem;
+  height: 0.9rem;
+  border-radius: 3px;
+  background: inherit;
+  transform: translateX(-50%) rotate(45deg);
+}
+.times h3 { font-size: 1.1rem; }
+
+.slots { display: grid; grid-template-columns: repeat(auto-fill, minmax(5rem, 1fr)); gap: 0.5rem; }
 .slot {
   display: grid;
   width: 100%;
@@ -59,5 +88,7 @@
 .bloqueado span, .pasado span { color: var(--gris); }
 
 @container (min-width: 36rem) {
-  .picker { grid-template-columns: minmax(0, 20rem) minmax(0, 1fr); gap: 2rem; }
+  .picker { grid-template-columns: repeat(7, 2.65rem) 1.25rem minmax(0, 1fr); grid-template-rows: repeat(var(--rows), auto) 1fr; }
+  .times { grid-area: 1 / 9 / -1 / 10; margin-block: 0; padding: 1rem; }
+  .times::before { display: none; }
 }

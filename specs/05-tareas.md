@@ -12,3 +12,4 @@
 - [x] T10 «Tu visita, paso a paso».
 - [x] T11 Hallazgos de la revisión de Codex (`07-revision-codex.md`) y reglas listas para una base real (`08-datos.md`).
 - [x] T12 Peine en movimiento en la portada y quieto en el resto de las páginas.
+- [x] T13 Horas junto al día tocado: en el celular quedaban debajo de la barra «Continuar».

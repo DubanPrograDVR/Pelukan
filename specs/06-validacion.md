@@ -7,6 +7,8 @@
 - Las 7 páginas a 320, 390, 768 y 1536 px: sin desbordes, con el borde de peine, quieto en todas menos en la portada.
 - Peine de la portada: sin costura ni rendija, sigue aunque la página esté ocupada y se detiene con «reducir movimiento».
 - Pantallas chicas (320×568 y 390×664): el aviso de hora perdida y los errores al guardar quedan a la vista.
+- Horas al reservar, a 320×568, 360×560, 390×664 y 390×844: se ven todas al tocar un día, en la primera y la última semana
+  del mes, y al elegir una la barra no tapa ninguna.
 - Administración → cliente: hora creada, eliminada o bloqueada y día bloqueado se reflejan.
 - Reservas: confirmar, reprogramar, finalizar, cancelar y anotar a mano.
 - Contraste de textos, nombres de controles y tamaño de toque, con un script; ahora también los bordes: 3,33:1 o más.

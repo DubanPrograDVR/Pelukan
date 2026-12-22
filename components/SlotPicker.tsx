@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState, type CSSProperties } from 'react';
 import { daySlots, freeCount, isPast, lastMonth, nextFree } from '@/lib/availability';
 import { addMonths, longDate, monthGrid, monthName } from '@/lib/dates';
 import type { Agenda, Now } from '@/lib/types';
@@ -19,20 +19,60 @@ type Props = {
   onPick: (date: string, time: string) => void;
 };
 
-/** Calendario del mes más las horas del día elegido. Lo usan la reserva y la administración. */
+/**
+ * Calendario del mes con las horas del día elegido abiertas debajo de su semana: en el celular
+ * aparecen donde se tocó, no al final. Si hay ancho, van al costado. Lo usan la reserva y el panel.
+ */
 export function SlotPicker({ db, now, date, time, onPick }: Props) {
   const [start] = useState(() => nextFree(db, now)?.date ?? now.date);
   const day = date || start;
   const [month, setMonth] = useState(() => day.slice(0, 7));
+  const panel = useRef<HTMLDivElement>(null);
   const first = now.date.slice(0, 7);
   const slots = daySlots(db, day, now).filter((s) => !isPast(day, s.time, now));
-  const inMonth = monthGrid(month).filter((d) => d.startsWith(month));
-  const monthHasRoom = inMonth.some((d) => freeCount(db, d, now) > 0);
+  const grid = monthGrid(month);
+  // Las semanas que ya pasaron solo empujarían hacia abajo lo que sirve.
+  const weeks = Array.from({ length: grid.length / 7 }, (_, i) => grid.slice(i * 7, i * 7 + 7)).filter((w) => w[6] >= now.date);
+  const monthHasRoom = grid.some((d) => d.startsWith(month) && freeCount(db, d, now) > 0);
+
+  const pick = (d: string, t: string) => {
+    onPick(d, t);
+    requestAnimationFrame(() => panel.current?.scrollIntoView({ block: 'nearest' }));
+  };
+
+  const times = (
+    <div key={`horas-${day}`} ref={panel} className={styles.times} style={{ '--col': weeks.flat().indexOf(day) % 7 } as CSSProperties}>
+      <h3>Horas del {longDate(day).toLowerCase()}</h3>
+      {slots.length === 0 ? (
+        <p>No quedan horas este día. Elige otro.</p>
+      ) : (
+        <ul className={styles.slots}>
+          {slots.map((s) => {
+            const free = s.state === 'disponible';
+            const chosen = free && day === date && s.time === time;
+            return (
+              <li key={s.time}>
+                <button
+                  type="button"
+                  className={`${styles.slot} ${styles[s.state] ?? ''}`}
+                  disabled={!free}
+                  aria-pressed={chosen}
+                  onClick={() => pick(day, s.time)}
+                >
+                  <strong>{s.time}</strong>
+                  <span>{chosen ? 'Elegida' : LABELS[s.state]}</span>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </div>
+  );
 
   return (
     <div className={styles.root}>
-    <div className={styles.picker}>
-      <div className={styles.calendar}>
+      <div className={styles.picker} style={{ '--rows': weeks.length + 3 } as CSSProperties}>
         <div className={styles.monthBar}>
           <button type="button" className="btn btn-line btn-icon" aria-label="Mes anterior" disabled={month <= first} onClick={() => setMonth(addMonths(month, -1))}>
             <Icon name="left" />
@@ -42,64 +82,43 @@ export function SlotPicker({ db, now, date, time, onPick }: Props) {
             <Icon name="right" />
           </button>
         </div>
-        <div className={styles.grid} role="group" aria-label="Días del mes">
-          {['Lu', 'Ma', 'Mi', 'Ju', 'Vi', 'Sá', 'Do'].map((d) => (
-            <span key={d} className={styles.weekday} aria-hidden="true">{d}</span>
-          ))}
-          {monthGrid(month).map((d) => {
-            if (!d.startsWith(month)) return <span key={d} />;
+        {['Lu', 'Ma', 'Mi', 'Ju', 'Vi', 'Sá', 'Do'].map((d, i) => (
+          <span key={d} className={styles.weekday} style={{ gridColumn: i + 1 }} aria-hidden="true">{d}</span>
+        ))}
+        {weeks.flatMap((week) => [
+          ...week.map((d, i) => {
+            if (!d.startsWith(month)) return <span key={d} style={{ gridColumn: i + 1 }} />;
             const free = freeCount(db, d, now);
             return (
               <button
                 key={d}
                 type="button"
                 className={styles.day}
+                style={{ gridColumn: i + 1 }}
                 disabled={!free}
                 aria-pressed={d === day}
                 aria-current={d === now.date ? 'date' : undefined}
                 aria-label={`${longDate(d)}, ${free ? `${free} ${free === 1 ? 'hora libre' : 'horas libres'}` : 'sin horas'}`}
-                onClick={() => d !== day && onPick(d, '')}
+                onClick={() => d !== day && pick(d, '')}
               >
                 {Number(d.slice(8))}
               </button>
             );
-          })}
+          }),
+          day.startsWith(month) && week.includes(day) && times,
+        ])}
+        <div className={styles.foot}>
+          {!monthHasRoom ? (
+            <p className="hint">No quedan horas en este mes. Revisa el siguiente.</p>
+          ) : (
+            !day.startsWith(month) && <p className="hint">Toca un día con color para ver sus horas.</p>
+          )}
+          <p className={styles.legend}>
+            <span className={styles.keyFree}>Con horas</span>
+            <span className={styles.keyNone}>Sin horas</span>
+          </p>
         </div>
-        <p className={styles.legend}>
-          <span className={styles.keyFree}>Con horas</span>
-          <span className={styles.keyNone}>Sin horas</span>
-        </p>
-        {!monthHasRoom && <p className="hint">No quedan horas en este mes. Revisa el siguiente.</p>}
       </div>
-
-      <div className={styles.times}>
-        <h3 aria-live="polite">{longDate(day)}</h3>
-        {slots.length === 0 ? (
-          <p className="empty">No hay horas este día. Elige otro en el calendario.</p>
-        ) : (
-          <ul className={styles.slots}>
-            {slots.map((s) => {
-              const free = s.state === 'disponible';
-              const chosen = free && day === date && s.time === time;
-              return (
-                <li key={s.time}>
-                  <button
-                    type="button"
-                    className={`${styles.slot} ${styles[s.state] ?? ''}`}
-                    disabled={!free}
-                    aria-pressed={chosen}
-                    onClick={() => onPick(day, s.time)}
-                  >
-                    <strong>{s.time}</strong>
-                    <span>{chosen ? 'Elegida' : LABELS[s.state]}</span>
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
-        )}
-      </div>
-    </div>
     </div>
   );
 }

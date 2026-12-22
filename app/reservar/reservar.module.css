@@ -66,6 +66,10 @@
   text-align: center;
 }
 .actions p { font-weight: 700; color: var(--hondo); }
+/* Al elegir la hora: una sola fila baja, que aparece recién cuando hay algo que continuar. */
+.pick { grid-template-columns: minmax(0, 1fr) auto; align-items: center; text-align: left; animation: rise 200ms var(--ease-out); }
+@keyframes rise { from { opacity: 0; transform: translateY(1rem); } }
+@media (max-width: 59.99rem) { .waiting { display: none; } }
 
 .review { margin: 0; border-top: 2px solid var(--cafe); }
 .review > div { display: grid; grid-template-columns: 1fr auto; gap: 0 1rem; padding: 0.9rem 0; border-bottom: 1px solid var(--linea); }
