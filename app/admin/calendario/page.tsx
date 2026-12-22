@@ -4,18 +4,17 @@ import { useSearchParams } from 'next/navigation';
 import { Suspense, useState } from 'react';
 import { BookingDialog } from '@/components/admin/BookingDialog';
 import { NewBookingDialog } from '@/components/admin/NewBookingDialog';
-import { useNotice, WithData } from '@/components/admin/shared';
+import { useNotice, WithData, type Run } from '@/components/admin/shared';
 import { Icon } from '@/components/Icon';
-import { removeTime, resetDay, saveTime, setWeeklyTimes, toggleDayClosed, toggleTimeBlock, type Result } from '@/lib/actions';
 import { configuredTimes, daySlots } from '@/lib/availability';
-import { addDays, addMonths, longDate, monthGrid, monthName, shortDate, startOfWeek, WEEK_ORDER, WEEKDAYS } from '@/lib/dates';
-import { commit } from '@/lib/store';
+import { addDays, addMonths, isDate, longDate, monthGrid, monthName, shortDate, startOfWeek, WEEK_ORDER, WEEKDAYS } from '@/lib/dates';
+import { removeTime, resetDay, saveTime, setDayClosed, setTimeBlocked, setWeeklyTimes } from '@/lib/store';
 import type { DB, Now, Slot } from '@/lib/types';
 import styles from '../admin.module.css';
 
 type View = 'dia' | 'semana' | 'mes';
 const VIEWS: [View, string][] = [['dia', 'Día'], ['semana', 'Semana'], ['mes', 'Mes']];
-const STATE = { disponible: 'Disponible', reservado: 'Reservado', bloqueado: 'Bloqueado', pasado: 'Pasó' };
+const STATE = { disponible: 'Disponible', reservado: 'Reservado', bloqueado: 'Bloqueado', cruzado: 'Se cruza', pasado: 'Pasó' };
 
 export default function Page() {
   return (
@@ -28,12 +27,12 @@ export default function Page() {
 function Agenda({ db, now }: { db: DB; now: Now }) {
   const params = useSearchParams();
   const fecha = params.get('fecha') ?? '';
-  const date = /^\d{4}-(0\d|1[0-2])-([0-2]\d|3[01])$/.test(fecha) ? fecha : now.date;
+  const date = isDate(fecha) ? fecha : now.date;
   const view = VIEWS.find(([id]) => id === params.get('vista'))?.[0] ?? 'dia';
 
   const [openId, setOpenId] = useState('');
   const [adding, setAdding] = useState<{ date: string; time: string } | null>(null);
-  const [notice, notify] = useNotice();
+  const [notice, notify, run] = useNotice();
 
   // Vista y fecha viven en la URL: se puede enlazar y el botón atrás funciona.
   const show = (nextView: View, nextDate = date) => window.history.pushState(null, '', `?vista=${nextView}&fecha=${nextDate}`);
@@ -68,7 +67,7 @@ function Agenda({ db, now }: { db: DB; now: Now }) {
         <button type="button" className="btn btn-line btn-sm" onClick={() => show(view, now.date)}>Hoy</button>
       </div>
 
-      {view === 'dia' && <Day key={date} db={db} now={now} date={date} notify={notify} onOpen={setOpenId} onAdd={(time) => setAdding({ date, time })} />}
+      {view === 'dia' && <Day key={date} db={db} now={now} date={date} run={run} onOpen={setOpenId} onAdd={(time) => setAdding({ date, time })} />}
 
       {view === 'semana' && (
         <div className={styles.week}>
@@ -144,21 +143,15 @@ function Agenda({ db, now }: { db: DB; now: Now }) {
   );
 }
 
-type DayProps = { db: DB; now: Now; date: string; notify: (text: string) => void; onOpen: (id: string) => void; onAdd: (time: string) => void };
+type DayProps = { db: DB; now: Now; date: string; run: Run; onOpen: (id: string) => void; onAdd: (time: string) => void };
 
-function Day({ db, now, date, notify, onOpen, onAdd }: DayProps) {
+function Day({ db, now, date, run, onOpen, onAdd }: DayProps) {
   const [newTime, setNewTime] = useState('');
   const [editing, setEditing] = useState({ from: '', to: '' });
   const [copyTo, setCopyTo] = useState<number[]>([]);
   const slots = daySlots(db, date, now);
   const override = db.overrides[date];
   const past = date < now.date;
-
-  const run = (change: (data: DB) => Result, done: string) => {
-    const problem = commit(change);
-    notify(problem ?? done);
-    return !problem;
-  };
 
   return (
     <div className={styles.columns}>
@@ -173,9 +166,9 @@ function Day({ db, now, date, notify, onOpen, onAdd }: DayProps) {
                 {editing.from === s.time ? (
                   <form
                     className={styles.inline}
-                    onSubmit={(e) => {
+                    onSubmit={async (e) => {
                       e.preventDefault();
-                      if (run((data) => saveTime(data, date, editing.to, s.time), 'Hora actualizada.')) setEditing({ from: '', to: '' });
+                      if (await run(saveTime(date, editing.to, s.time), 'Hora actualizada.')) setEditing({ from: '', to: '' });
                     }}
                   >
                     <input type="time" className="input" aria-label={`Nueva hora para el turno de las ${s.time}`} required autoFocus value={editing.to} onChange={(e) => setEditing({ from: s.time, to: e.target.value })} />
@@ -188,6 +181,7 @@ function Day({ db, now, date, notify, onOpen, onAdd }: DayProps) {
                     <span className={styles.state}>
                       <span className={`badge badge-${s.state}`}>{STATE[s.state]}</span>
                       {s.booking && <span>{s.booking.petName} · {s.booking.ownerName}</span>}
+                      {s.state === 'cruzado' && <span>con una reserva: no se ofrece</span>}
                     </span>
                     <span className={styles.slotActions}>
                       {s.booking && <button type="button" className="btn btn-sm" onClick={() => onOpen(s.booking!.id)}>Ver reserva</button>}
@@ -198,14 +192,14 @@ function Day({ db, now, date, notify, onOpen, onAdd }: DayProps) {
                             <button
                               type="button"
                               className="btn btn-line btn-sm"
-                              onClick={() => run((data) => toggleTimeBlock(data, date, s.time), s.state === 'bloqueado' ? `${s.time} disponible.` : `${s.time} bloqueada.`)}
+                              onClick={() => run(setTimeBlocked(date, s.time, s.state !== 'bloqueado'), s.state === 'bloqueado' ? `${s.time} disponible.` : `${s.time} bloqueada.`)}
                             >
                               <Icon name={s.state === 'bloqueado' ? 'unlock' : 'lock'} size={16} />
                               {s.state === 'bloqueado' ? 'Desbloquear' : 'Bloquear'}
                             </button>
                           )}
                           <button type="button" className="btn btn-line btn-icon" aria-label={`Modificar ${s.time}`} onClick={() => setEditing({ from: s.time, to: s.time })}><Icon name="edit" size={18} /></button>
-                          <button type="button" className="btn btn-danger btn-icon" aria-label={`Eliminar ${s.time}`} onClick={() => run((data) => removeTime(data, date, s.time), `${s.time} eliminada.`)}><Icon name="trash" size={18} /></button>
+                          <button type="button" className="btn btn-danger btn-icon" aria-label={`Eliminar ${s.time}`} onClick={() => run(removeTime(date, s.time), `${s.time} eliminada.`)}><Icon name="trash" size={18} /></button>
                         </>
                       )}
                     </span>
@@ -225,9 +219,9 @@ function Day({ db, now, date, notify, onOpen, onAdd }: DayProps) {
             <h3>Agregar una hora</h3>
             <form
               className={styles.inline}
-              onSubmit={(e) => {
+              onSubmit={async (e) => {
                 e.preventDefault();
-                if (run((data) => saveTime(data, date, newTime), `${newTime} agregada.`)) setNewTime('');
+                if (await run(saveTime(date, newTime), `${newTime} agregada.`)) setNewTime('');
               }}
             >
               <input type="time" className="input" aria-label="Hora nueva" required value={newTime} onChange={(e) => setNewTime(e.target.value)} />
@@ -237,11 +231,11 @@ function Day({ db, now, date, notify, onOpen, onAdd }: DayProps) {
 
           <section className={styles.panel}>
             <h3>Este día</h3>
-            <button type="button" className={`btn ${override?.closed ? '' : 'btn-danger'}`} onClick={() => run((data) => toggleDayClosed(data, date), override?.closed ? 'Día reabierto.' : 'Día bloqueado.')}>
+            <button type="button" className={`btn ${override?.closed ? '' : 'btn-danger'}`} onClick={() => run(setDayClosed(date, !override?.closed), override?.closed ? 'Día reabierto.' : 'Día bloqueado.')}>
               <Icon name={override?.closed ? 'unlock' : 'lock'} /> {override?.closed ? 'Reabrir el día' : 'Bloquear el día completo'}
             </button>
             {override && (
-              <button type="button" className="btn btn-line" onClick={() => run((data) => resetDay(data, date), 'Día vuelto al horario habitual.')}>
+              <button type="button" className="btn btn-line" onClick={() => run(resetDay(date), 'Día vuelto al horario habitual.')}>
                 Volver al horario habitual
               </button>
             )}
@@ -262,7 +256,7 @@ function Day({ db, now, date, notify, onOpen, onAdd }: DayProps) {
                 type="button"
                 className="btn btn-line"
                 disabled={!copyTo.length}
-                onClick={() => run((data) => setWeeklyTimes(data, copyTo, configuredTimes(data, date)), 'Horario habitual actualizado.') && setCopyTo([])}
+                onClick={async () => (await run(setWeeklyTimes(copyTo, configuredTimes(db, date)), 'Horario habitual actualizado.')) && setCopyTo([])}
               >
                 Repetir
               </button>

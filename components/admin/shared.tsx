@@ -38,6 +38,9 @@ export function BookingRow({ booking, showDate, onOpen }: { booking: Booking; sh
   );
 }
 
+/** Espera un cambio, avisa cómo le fue y responde si resultó. */
+export type Run = (saving: Promise<string | null>, done: string) => Promise<boolean>;
+
 /** Aviso breve al pie, para confirmar o explicar por qué no se pudo. */
 export function useNotice() {
   const [text, setText] = useState('');
@@ -49,7 +52,12 @@ export function useNotice() {
   const notice = (
     <p className={styles.toast} role="status" data-show={!!text}>{text}</p>
   );
-  return [notice, setText] as const;
+  const run: Run = async (saving, done) => {
+    const problem = await saving;
+    setText(problem ?? done);
+    return !problem;
+  };
+  return [notice, setText, run] as const;
 }
 
 /** Espera los datos del navegador antes de dibujar una pantalla. */

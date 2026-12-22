@@ -6,10 +6,9 @@ import { BookingDialog } from '@/components/admin/BookingDialog';
 import { NewBookingDialog } from '@/components/admin/NewBookingDialog';
 import { BookingRow, byDateTime, useNotice, WithData } from '@/components/admin/shared';
 import { Icon } from '@/components/Icon';
-import { setStatus } from '@/lib/actions';
-import { freeCount } from '@/lib/availability';
+import { freeCount, isPast } from '@/lib/availability';
 import { addDays, longDate, startOfWeek, WEEKDAYS, weekday } from '@/lib/dates';
-import { commit, resetDemo } from '@/lib/store';
+import { resetDemo, setStatus } from '@/lib/store';
 import type { Booking, DB, Now } from '@/lib/types';
 import styles from './admin.module.css';
 
@@ -21,7 +20,7 @@ function Dashboard({ db, now }: { db: DB; now: Now }) {
   const [openId, setOpenId] = useState('');
   const [adding, setAdding] = useState(false);
   const [resetting, setResetting] = useState(false);
-  const [notice, notify] = useNotice();
+  const [notice, notify, run] = useNotice();
 
   const active = db.bookings.filter((b) => b.status !== 'cancelada').sort(byDateTime);
   const today = active.filter((b) => b.date === now.date);
@@ -33,11 +32,11 @@ function Dashboard({ db, now }: { db: DB; now: Now }) {
     ['Reservas de hoy', today.length],
     ['Próximas reservas', upcoming.length],
     ['Horas libres (7 días)', freeWeek],
-    ['Confirmadas por atender', active.filter((b) => b.status === 'confirmada').length],
+    ['Confirmadas por atender', active.filter((b) => b.status === 'confirmada' && !isPast(b.date, b.time, now)).length],
     ['Canceladas', db.bookings.length - active.length],
   ];
 
-  const confirm = (b: Booking) => notify(commit((data) => setStatus(data, b.id, 'confirmada')) ?? `Hora de ${b.petName} confirmada.`);
+  const confirm = (b: Booking) => run(setStatus(b.id, 'confirmada'), `Hora de ${b.petName} confirmada.`);
 
   return (
     <div className={styles.stack}>
@@ -113,7 +112,7 @@ function Dashboard({ db, now }: { db: DB; now: Now }) {
               type="button"
               className="btn btn-danger btn-sm"
               onClick={() => {
-                notify(resetDemo() ?? 'Demo restablecida.');
+                run(resetDemo(), 'Demo restablecida.');
                 setResetting(false);
               }}
             >

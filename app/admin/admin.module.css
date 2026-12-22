@@ -72,7 +72,7 @@
 .cell span { overflow: hidden; font-size: 0.82rem; text-overflow: ellipsis; white-space: nowrap; }
 .disponible { border-color: var(--verde); background: var(--blanco); color: var(--verde); }
 .reservado { background: var(--rojo-fondo); color: var(--rojo); }
-.bloqueado, .pasado { background: var(--gris-fondo); color: var(--gris); }
+.bloqueado, .cruzado, .pasado { background: var(--gris-fondo); color: var(--gris); }
 
 .month { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; }
 .monthHead { text-align: center; font-size: 0.8rem; font-weight: 700; color: var(--suave); }

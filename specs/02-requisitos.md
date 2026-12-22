@@ -4,7 +4,7 @@
 
 ### Sitio (`/`)
 - F1 Cabecera con navegación y «Reservar hora»; portada con propuesta de valor y próxima hora libre.
-- F2 Servicios, presentación, galería, retratos de temporada, preguntas, horarios, ubicación, contacto y pie.
+- F2 Servicios, la visita paso a paso (con qué preparar), presentación, galería, retratos de temporada, preguntas, horarios, ubicación, contacto y pie.
 - F3 Enlaces a WhatsApp e Instagram. Antes/después solo si hay pares de fotos.
 
 ### Reserva (`/reservar`)
@@ -22,11 +22,16 @@
 - F13 Restablecer la demo.
 
 ## Reglas
-- R1 Un horario admite una sola reserva activa (todo estado salvo «cancelada»).
-- R2 Dos horarios del mismo día no pueden separarse menos que la duración del turno.
+- R1 Un horario admite una sola reserva activa (todo estado salvo «cancelada»), y dos reservas activas no se cruzan.
+- R2 Una hora nueva o editada no puede cruzarse con otra. Si al cambiar la duración o regenerar el horario una hora queda
+  topando con una reserva, deja de ofrecerse.
 - R3 No se elimina ni bloquea una hora con reserva: primero se cancela o reprograma.
 - R4 «Pasado» se calcula con la hora de Chile (America/Santiago).
 - R5 Bloquear un día no borra reservas; se muestran para gestionarlas.
+- R6 El bloqueo acompaña a la hora: se mueve al editarla y se va al eliminarla.
+- R7 Una atención se finaliza solo desde que empieza.
+- R8 La web ofrece horas del mes en curso y los tres siguientes; el panel puede anotar más lejos.
+- R9 La duración queda fija en cada reserva.
 
 ## No funcionales
 - Mobile first desde 320 px; escritorio aprovechado.

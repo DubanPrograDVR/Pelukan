@@ -1,7 +1,6 @@
 // Datos de ejemplo, relativos a hoy para que la demo siempre se vea viva.
 // Nombres y teléfonos son ficticios (los +56 9 0000 … no están asignados).
 import { addDays, weekday } from './dates.ts';
-import { isPast } from './availability.ts';
 import type { Booking, BookingStatus, DB, DayOverride, Now, ServiceId, Size } from './types.ts';
 
 type Client = [owner: string, pet: string, breed: string, size: Size, service: ServiceId, notes?: string];
@@ -18,6 +17,7 @@ const CLIENTS: Client[] = [
 ];
 
 // [día, turno, estado, cliente]; día negativo = días de atención anteriores.
+// Queda una de ayer sin finalizar, para poder mostrar ese paso a cualquier hora.
 const PLAN: [number, number, BookingStatus, number][] = [
   [0, 1, 'confirmada', 0],
   [0, 5, 'confirmada', 1],
@@ -28,7 +28,7 @@ const PLAN: [number, number, BookingStatus, number][] = [
   [3, 4, 'cancelada', 6],
   [4, 2, 'confirmada', 7],
   [-1, 0, 'finalizada', 5],
-  [-1, 2, 'finalizada', 6],
+  [-1, 2, 'confirmada', 6],
   [-2, 1, 'finalizada', 7],
   [-2, 3, 'cancelada', 0],
   [-3, 2, 'finalizada', 2],
@@ -80,7 +80,8 @@ export function seed(now: Now): DB {
       size,
       notes,
       phone: `0000${String(1001 + client)}`,
-      status: status !== 'cancelada' && isPast(date, time, now) ? 'finalizada' : status,
+      status,
+      duration: settings.duration,
       createdAt: `${addDays(date, -3)} 12:00`,
     });
   }

@@ -8,6 +8,11 @@
 .heroPhoto { position: relative; margin: 0; aspect-ratio: 1; width: 100%; border-radius: var(--r-l); overflow: hidden; }
 .heroPhoto img { object-fit: cover; object-position: 50% 30%; }
 
+/* «Modo tren»: el peine avanza justo un diente (16 px) y vuelve a empezar, así no se nota la costura. */
+.train { overflow: hidden; }
+.train > div { width: calc(100% + 16px); animation: train 500ms linear infinite; }
+@keyframes train { from { transform: translateX(-16px); } }
+
 .section { padding-block: 4.5rem 0; }
 .section:last-of-type { padding-bottom: 4.5rem; }
 .head { display: grid; gap: 1rem; align-content: start; justify-items: start; }
@@ -20,8 +25,14 @@
 
 .services { border-top: 2px solid var(--cafe); }
 .services li { border-bottom: 1px solid var(--linea); }
-.services a { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.25rem 1rem; padding: 1.15rem 0.25rem; text-decoration: none; }
-.services a > span:first-child { display: grid; gap: 0.15rem; flex: 1 1 14rem; }
+.services a { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: 0.4rem 1rem; padding: 1.15rem 0.25rem; text-decoration: none; }
+.services a > svg { color: var(--hondo); }
+.serviceCopy { display: grid; gap: 0.15rem; }
+.services .go { grid-column: 2; }
+@media (min-width: 36rem) {
+  .services a { grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; }
+  .services .go { grid-column: 3; }
+}
 .services h3 { font-size: 1.5rem; }
 .services p { color: var(--suave); }
 .go { display: inline-flex; align-items: center; gap: 0.25rem; font-weight: 700; color: var(--hondo); }
@@ -35,24 +46,40 @@
 .aboutPhoto img { object-fit: cover; }
 .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; width: 100%; }
 
+/* Tu visita: cuatro pasos que salen del lomo como dientes del peine */
+.journey { margin-top: 4.5rem; padding-block: 3.5rem; background: var(--celeste-suave); }
+.journeyGrid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.75rem; }
+.journeyPhoto { aspect-ratio: 4 / 3; }
+.journeyPhoto img { object-position: 50% 15%; }
+.journeyBody { display: grid; gap: 2rem; justify-items: start; }
+.steps { position: relative; display: grid; gap: 1.25rem; counter-reset: paso; }
+.steps::before { content: ''; position: absolute; inset: 0 auto 0 0; width: 7px; border-radius: 6px; background: var(--cafe); }
+.steps li { position: relative; display: grid; padding-left: 4.25rem; counter-increment: paso; }
+.steps li::before {
+  content: counter(paso);
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 2rem;
+  border-radius: 0 999px 999px 0;
+  background: var(--cafe);
+  color: var(--blanco);
+  font: 700 1.05rem var(--display);
+}
+.steps strong { font: 700 1.25rem/1.6 var(--display); }
+.prep { display: grid; gap: 0.5rem; }
+.prep li { display: flex; align-items: flex-start; gap: 0.6rem; }
+.prep svg { flex: none; margin-top: 0.2rem; color: var(--hondo); }
+
 .photos { padding-block: 3.5rem; background: var(--celeste-suave); }
 
-.seasons { display: grid; gap: 1.75rem; padding-block: 3.5rem; background: var(--cafe); color: var(--blanco); }
+.seasons { padding-block: 3.5rem; background: var(--cafe); color: var(--blanco); }
+.seasonsInner { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.75rem; }
 .seasonsHead { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 1rem; }
 .seasonsHead h2 { max-width: 18ch; }
-.strip {
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: min(70vw, 19rem);
-  gap: 0.9rem;
-  overflow-x: auto;
-  padding: 0.25rem max(1.25rem, (100vw - 72rem) / 2) 1rem;
-  scroll-snap-type: x mandatory;
-  scroll-padding-inline: max(1.25rem, (100vw - 72rem) / 2);
-  scrollbar-color: var(--turquesa) transparent;
-}
-.strip li { position: relative; aspect-ratio: 1; scroll-snap-align: start; border-radius: var(--r-m); overflow: hidden; }
-.strip img { object-fit: cover; }
 .seasons :focus-visible, .footer :focus-visible { outline-color: var(--celeste); }
 
 .light { border-color: var(--blanco); background: var(--blanco); color: var(--cafe); }
@@ -81,6 +108,11 @@
   .section { padding-top: 6.5rem; }
   .split { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 4rem; }
   .about { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 4rem; padding-bottom: 6.5rem; }
+  .journey { margin-top: 6.5rem; padding-block: 5rem; }
+  .journeyGrid { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); grid-template-areas: 'head photo' 'body photo'; grid-template-rows: auto 1fr; column-gap: 4rem; }
+  .journeyHead { grid-area: head; }
+  .journeyBody { grid-area: body; }
+  .journeyPhoto { grid-area: photo; aspect-ratio: 4 / 5; align-self: start; justify-self: end; }
   .visit { margin-top: 6.5rem; }
   .visitGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5rem; }
   .footer { padding-bottom: 2.5rem; }

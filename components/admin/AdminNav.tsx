@@ -17,13 +17,16 @@ export function AdminNav() {
   const path = usePathname();
   return (
     <>
-      <header className={styles.bar}>
-        <Link href="/admin" className={styles.brand} aria-label="Administración de Pelukán">
-          <Logo />
-        </Link>
-        <p>Maqueta: sin contraseña y con datos de ejemplo.</p>
-        <Link href="/" className={styles.site}>Ver sitio</Link>
-      </header>
+      <div className={styles.top}>
+        <header className={styles.bar}>
+          <Link href="/admin" className={styles.brand} aria-label="Administración de Pelukán">
+            <Logo />
+          </Link>
+          <p>Maqueta: sin contraseña y con datos de ejemplo.</p>
+          <Link href="/" className={styles.site}>Ver sitio</Link>
+        </header>
+        <div className="comb-edge" />
+      </div>
       <nav className={styles.tabs} aria-label="Administración">
         {LINKS.map(([href, label, icon]) => (
           <Link key={href} href={href} aria-current={path === href ? 'page' : undefined}>

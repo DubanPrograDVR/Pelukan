@@ -9,3 +9,6 @@
 - [x] T7 Administración: calendario y horario habitual.
 - [x] T8 Validación funcional, visual y de accesibilidad (pendientes en `06-validacion.md`).
 - [x] T9 Refinamiento y limpieza.
+- [x] T10 «Tu visita, paso a paso».
+- [x] T11 Hallazgos de la revisión de Codex (`07-revision-codex.md`) y reglas listas para una base real (`08-datos.md`).
+- [x] T12 Peine en movimiento en la portada y quieto en el resto de las páginas.

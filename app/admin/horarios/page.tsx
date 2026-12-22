@@ -1,16 +1,14 @@
 'use client';
 
 import { useState } from 'react';
-import { useNotice, WithData } from '@/components/admin/shared';
+import { useNotice, WithData, type Run } from '@/components/admin/shared';
 import { Icon } from '@/components/Icon';
-import { addWeeklyTime, setDuration, setWeeklyTimes, toggleWorkDay, type Result } from '@/lib/actions';
+import { DURATIONS } from '@/lib/actions';
 import { generateTimes } from '@/lib/availability';
 import { WEEK_ORDER, WEEKDAYS } from '@/lib/dates';
-import { commit } from '@/lib/store';
+import { addWeeklyTime, removeWeeklyTime, setDuration, setWeeklyTimes, setWorkDay } from '@/lib/store';
 import type { DB } from '@/lib/types';
 import styles from '../admin.module.css';
-
-const DURATIONS = [30, 45, 60, 75, 90, 120];
 
 export default function Page() {
   return <WithData>{(db) => <Schedule db={db} />}</WithData>;
@@ -33,13 +31,7 @@ function Schedule({ db }: { db: DB }) {
   const [from, setFrom] = useState('09:00');
   const [to, setTo] = useState('18:00');
   const [days, setDays] = useState<number[]>([1, 2, 3, 4, 5]);
-  const [notice, notify] = useNotice();
-
-  const run = (change: (data: DB) => Result, done: string) => {
-    const problem = commit(change);
-    notify(problem ?? done);
-    return !problem;
-  };
+  const [notice, notify, run] = useNotice();
   const preview = from && to ? generateTimes(from, to, duration) : [];
 
   return (
@@ -53,7 +45,7 @@ function Schedule({ db }: { db: DB }) {
         <div className={styles.stack}>
           <section className={styles.panel}>
             <h2>Días de atención</h2>
-            <DayPicker label="Días de atención" selected={workDays} onToggle={(d) => run((data) => toggleWorkDay(data, d), `${WEEKDAYS[d]} actualizado.`)} />
+            <DayPicker label="Días de atención" selected={workDays} onToggle={(d) => run(setWorkDay(d, !workDays.includes(d)), `${WEEKDAYS[d]} actualizado.`)} />
           </section>
 
           {WEEK_ORDER.filter((d) => workDays.includes(d)).map((d) => (
@@ -65,10 +57,10 @@ function Schedule({ db }: { db: DB }) {
         <div className={styles.stack}>
           <section className={styles.panel}>
             <h2>Duración de cada turno</h2>
-            <select className="input" aria-label="Duración de cada turno" value={duration} onChange={(e) => run((data) => setDuration(data, Number(e.target.value)), 'Duración actualizada.')}>
+            <select className="input" aria-label="Duración de cada turno" value={duration} onChange={(e) => run(setDuration(Number(e.target.value)), 'Duración actualizada.')}>
               {DURATIONS.map((m) => <option key={m} value={m}>{m} minutos</option>)}
             </select>
-            <p className="hint">No mueve las horas ya creadas. Si la cambias, vuelve a crear las horas abajo.</p>
+            <p className="hint">No mueve las horas ya creadas ni las reservas. Si dos horas quedan muy juntas, al reservarse una se deja de ofrecer la otra; para ordenarlas, vuelve a crear las horas abajo.</p>
           </section>
 
           <form
@@ -77,7 +69,7 @@ function Schedule({ db }: { db: DB }) {
               e.preventDefault();
               if (!days.length) return notify('Elige al menos un día.');
               if (!preview.length) return notify('La primera hora debe ser anterior a la última.');
-              run((data) => setWeeklyTimes(data, days, preview), 'Horas creadas.');
+              run(setWeeklyTimes(days, preview), 'Horas creadas.');
             }}
           >
             <h2>Crear horas en varios días</h2>
@@ -102,7 +94,7 @@ function Schedule({ db }: { db: DB }) {
   );
 }
 
-function WeekDay({ day, times, run }: { day: number; times: string[]; run: (change: (data: DB) => Result, done: string) => boolean }) {
+function WeekDay({ day, times, run }: { day: number; times: string[]; run: Run }) {
   const [time, setTime] = useState('');
   const [copy, setCopy] = useState<number[]>([]);
   const name = WEEKDAYS[day];
@@ -114,7 +106,7 @@ function WeekDay({ day, times, run }: { day: number; times: string[]; run: (chan
         <ul className="choices">
           {times.map((t) => (
             <li key={t}>
-              <button type="button" className="chip" aria-label={`Quitar las ${t} del ${name}`} onClick={() => run((data) => setWeeklyTimes(data, [day], data.settings.weekly[day].filter((x) => x !== t)), `${t} quitada.`)}>
+              <button type="button" className="chip" aria-label={`Quitar las ${t} del ${name}`} onClick={() => run(removeWeeklyTime(day, t), `${t} quitada.`)}>
                 {t} <Icon name="close" size={14} />
               </button>
             </li>
@@ -125,9 +117,9 @@ function WeekDay({ day, times, run }: { day: number; times: string[]; run: (chan
       )}
       <form
         className={styles.inline}
-        onSubmit={(e) => {
+        onSubmit={async (e) => {
           e.preventDefault();
-          if (run((data) => addWeeklyTime(data, day, time), `${time} agregada.`)) setTime('');
+          if (await run(addWeeklyTime(day, time), `${time} agregada.`)) setTime('');
         }}
       >
         <input type="time" className="input" required aria-label={`Hora nueva del ${name}`} value={time} onChange={(e) => setTime(e.target.value)} />
@@ -138,7 +130,7 @@ function WeekDay({ day, times, run }: { day: number; times: string[]; run: (chan
           <summary>Copiar el {name.toLowerCase()} a otros días</summary>
           <div className={styles.copy}>
             <DayPicker label={`Copiar el ${name} a`} selected={copy} onToggle={(d) => d !== day && setCopy(copy.includes(d) ? copy.filter((x) => x !== d) : [...copy, d])} />
-            <button type="button" className="btn btn-line btn-sm" disabled={!copy.length} onClick={() => run((data) => setWeeklyTimes(data, copy, data.settings.weekly[day]), 'Horario copiado.') && setCopy([])}>
+            <button type="button" className="btn btn-line btn-sm" disabled={!copy.length} onClick={async () => (await run(setWeeklyTimes(copy, times), 'Horario copiado.')) && setCopy([])}>
               Copiar
             </button>
           </div>

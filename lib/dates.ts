@@ -24,6 +24,12 @@ export function nowInChile(instant = new Date()): Now {
 export const addDays = (date: string, n: number) =>
   new Date(utc(date).getTime() + n * 86_400_000).toISOString().slice(0, 10);
 
+/** Falso también para los días que no existen, como el 30 de febrero. */
+export const isDate = (value: string) =>
+  /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(utc(value).getTime()) && addDays(value, 0) === value;
+
+export const isTime = (value: string) => /^([01]\d|2[0-3]):[0-5]\d$/.test(value);
+
 export const weekday = (date: string) => utc(date).getUTCDay();
 
 /** Lunes de la semana de esa fecha. */

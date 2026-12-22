@@ -5,11 +5,11 @@ import Link from 'next/link';
 import { Icon } from '@/components/Icon';
 import { nextFree } from '@/lib/availability';
 import { fromMinutes, shortDate, toMinutes, WEEK_ORDER, WEEKDAYS, addDays } from '@/lib/dates';
-import { useDB, useNow } from '@/lib/store';
+import { useAgenda, useNow } from '@/lib/store';
 import styles from './Live.module.css';
 
 export function NextFree() {
-  const db = useDB();
+  const db = useAgenda();
   const now = useNow();
   if (!db || !now) return <span className={`skeleton ${styles.next}`} aria-label="Buscando la próxima hora libre" />;
 
@@ -27,7 +27,7 @@ export function NextFree() {
 }
 
 export function Hours() {
-  const db = useDB();
+  const db = useAgenda();
   if (!db) return <div className="skeleton" style={{ height: '9rem' }} />;
 
   const { workDays, weekly, duration } = db.settings;

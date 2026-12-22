@@ -8,7 +8,7 @@
   display: grid;
   justify-items: center;
   padding: 0.6rem 0.4rem;
-  border: 2px solid var(--linea);
+  border: 2px solid var(--borde);
   border-radius: var(--r-s);
   line-height: 1.3;
   text-align: center;

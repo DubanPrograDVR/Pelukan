@@ -10,6 +10,8 @@
   --celeste-suave: #ecf6f7;
   --blanco: #fff;
   --linea: #ded6cb;
+  /* Borde de lo que se toca o se escribe: sobre 3:1 en blanco y en celeste suave. */
+  --borde: #94836f;
   --verde: #1c6340;
   --verde-fondo: #dff1e6;
   --rojo: #9c2b1c;
@@ -61,6 +63,9 @@ legend { padding: 0; }
 ::selection { background: var(--cafe); color: var(--blanco); }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .wrap { width: min(72rem, 100% - 2.5rem); margin-inline: auto; }
+/* Con el primer Tab aparece sobre la cabecera. */
+.skip { position: fixed; z-index: 30; top: 0.6rem; left: 1rem; }
+.skip:not(:focus) { translate: 0 -200%; }
 
 /* Botones */
 .btn {
@@ -101,7 +106,7 @@ legend { padding: 0; }
   width: 100%;
   min-height: 3.125rem;
   padding: 0.65rem 0.9rem;
-  border: 2px solid var(--linea);
+  border: 2px solid var(--borde);
   border-radius: var(--r-s);
   background: var(--blanco);
   font-size: 1rem;
@@ -122,7 +127,7 @@ textarea.input { resize: vertical; min-height: 5.5rem; }
   gap: 0.35rem;
   min-height: 2.75rem;
   padding: 0.3rem 0.95rem;
-  border: 2px solid var(--linea);
+  border: 2px solid var(--borde);
   border-radius: 999px;
   background: var(--blanco);
   font-weight: 700;
@@ -144,7 +149,7 @@ textarea.input { resize: vertical; min-height: 5.5rem; }
 .badge-disponible, .badge-confirmada { background: var(--verde-fondo); color: var(--verde); }
 .badge-reservado, .badge-cancelada { background: var(--rojo-fondo); color: var(--rojo); }
 .badge-pendiente { background: var(--ambar-fondo); color: var(--ambar); }
-.badge-bloqueado, .badge-pasado, .badge-finalizada { background: var(--gris-fondo); color: var(--gris); }
+.badge-bloqueado, .badge-cruzado, .badge-pasado, .badge-finalizada { background: var(--gris-fondo); color: var(--gris); }
 
 /* Diálogo: hoja inferior en el celular, centrado en pantallas grandes */
 .dialog {
@@ -203,12 +208,12 @@ textarea.input { resize: vertical; min-height: 5.5rem; }
 }
 .tag::before { content: ''; flex: none; width: 0.75rem; height: 0.75rem; border: 3px solid var(--turquesa); border-radius: 50%; }
 
-/* Peine: el borde dentado que separa los campos */
+/* Peine: el borde dentado donde termina un campo de color. Un diente cada 16 px; el lomo se funde con el campo. */
 .comb-edge {
-  height: 22px;
+  height: 26px;
   background: var(--celeste);
-  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='22'%3E%3Crect x='4' y='-8' width='8' height='30' rx='4'/%3E%3C/svg%3E") repeat-x;
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='22'%3E%3Crect x='4' y='-8' width='8' height='30' rx='4'/%3E%3C/svg%3E") repeat-x;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='26'%3E%3Cpath d='M0 0h16v4H0z'/%3E%3Crect x='4' y='-4' width='8' height='30' rx='4'/%3E%3C/svg%3E") repeat-x;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='26'%3E%3Cpath d='M0 0h16v4H0z'/%3E%3Crect x='4' y='-4' width='8' height='30' rx='4'/%3E%3C/svg%3E") repeat-x;
 }
 
 @media (prefers-reduced-motion: reduce) {

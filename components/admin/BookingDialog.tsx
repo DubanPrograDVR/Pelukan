@@ -4,10 +4,10 @@ import { useState } from 'react';
 import { Dialog } from '@/components/Dialog';
 import { Icon } from '@/components/Icon';
 import { SlotPicker } from '@/components/SlotPicker';
-import { NEXT_STATUS, reschedule, setStatus, type Result } from '@/lib/actions';
+import { nextStatus, without } from '@/lib/actions';
 import { serviceName, sizeName, whatsappLink } from '@/lib/content';
-import { longDate, nowInChile } from '@/lib/dates';
-import { commit } from '@/lib/store';
+import { longDate, shortDate } from '@/lib/dates';
+import { reschedule, setStatus } from '@/lib/store';
 import type { BookingStatus, DB, Now } from '@/lib/types';
 import { StatusBadge } from './shared';
 import styles from '@/app/admin/admin.module.css';
@@ -21,13 +21,14 @@ export function BookingDialog({ db, now, id, onClose }: Props) {
   const booking = db.bookings.find((b) => b.id === id);
   if (!booking) return null;
 
-  const next = NEXT_STATUS[booking.status];
-  const run = (change: (data: DB) => Result) => {
-    const problem = commit(change);
+  const next = nextStatus(booking, now);
+  const run = async (saving: Promise<string | null>) => {
+    const problem = await saving;
     setError(problem ?? '');
     if (!problem) setMode('ver');
   };
-  const change = (status: BookingStatus) => run((data) => setStatus(data, id, status));
+  const change = (status: BookingStatus) => run(setStatus(id, status));
+  const alert = error && <p className="alert" role="alert">{error}</p>; // Junto a los botones, no fuera de la vista.
 
   const fields: [string, string][] = [
     ['Cliente', booking.ownerName],
@@ -43,15 +44,15 @@ export function BookingDialog({ db, now, id, onClose }: Props) {
   return (
     <Dialog title={`${booking.petName}, ${booking.time}`} onClose={onClose}>
       <p><StatusBadge status={booking.status} /></p>
-      {error && <p className="alert" role="alert">{error}</p>}
 
       {mode === 'mover' ? (
         <>
           <p>Ahora: <strong>{longDate(booking.date)}, {booking.time}</strong>. Elige la hora nueva.</p>
-          <SlotPicker db={db} now={now} date={target.date} time={target.time} onPick={(date, time) => setTarget({ date, time })} />
+          <SlotPicker db={without(db, id)} now={now} date={target.date} time={target.time} onPick={(date, time) => setTarget({ date, time })} />
+          {alert}
           <div className={styles.actions}>
-            <button type="button" className="btn" disabled={!target.time} onClick={() => run((data) => reschedule(data, id, target.date, target.time, nowInChile()))}>
-              {target.time ? `Mover a las ${target.time}` : 'Elige una hora'}
+            <button type="button" className="btn" disabled={!target.time} onClick={() => run(reschedule(id, target.date, target.time))}>
+              {target.time ? `Mover: ${shortDate(target.date).toLowerCase()}, ${target.time}` : 'Elige una hora'}
             </button>
             <button type="button" className="btn btn-line" onClick={() => setMode('ver')}>Dejar como estaba</button>
           </div>
@@ -67,6 +68,7 @@ export function BookingDialog({ db, now, id, onClose }: Props) {
             ))}
           </dl>
 
+          {alert}
           {mode === 'cancelar' ? (
             <div className={styles.actions}>
               <p>¿Cancelar la hora de {booking.petName}? Las {booking.time} quedarán libres.</p>
@@ -80,6 +82,9 @@ export function BookingDialog({ db, now, id, onClose }: Props) {
               )}
               {next.includes('finalizada') && (
                 <button type="button" className="btn" onClick={() => change('finalizada')}><Icon name="check" /> Marcar finalizada</button>
+              )}
+              {booking.status === 'confirmada' && !next.includes('finalizada') && (
+                <p className="hint">Cuando llegue la hora podrás marcarla como finalizada.</p>
               )}
               {next.length > 0 && (
                 <>

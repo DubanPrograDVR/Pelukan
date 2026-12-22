@@ -1,18 +1,10 @@
 'use client';
 
 import { useId } from 'react';
-import type { ClientErrors } from '@/lib/actions';
+import { localPhone, type ClientErrors } from '@/lib/actions';
 import { breeds, sizes } from '@/lib/content';
 import type { ClientData } from '@/lib/types';
 import styles from './ClientFields.module.css';
-
-/** Quita el +56 9 si lo escriben o pegan de todos modos. */
-function localDigits(value: string) {
-  let digits = value.replace(/\D/g, '');
-  if (digits.startsWith('569') && digits.length >= 11) digits = digits.slice(3);
-  else if (digits.startsWith('9') && digits.length === 9) digits = digits.slice(1);
-  return digits.slice(0, 8);
-}
 
 /** `staff`: quien escribe es la encargada, no la persona dueña del perro. */
 type Props = { value: ClientData; errors: ClientErrors; onChange: (patch: Partial<ClientData>) => void; staff?: boolean };
@@ -55,7 +47,7 @@ export function ClientFields({ value, errors, onChange, staff }: Props) {
             aria-invalid={!!errors.phone}
             aria-describedby={errors.phone ? `${id}phonee` : `${id}phoneh`}
             value={value.phone.replace(/^(\d{4})(?=\d)/, '$1 ')}
-            onChange={(e) => onChange({ phone: localDigits(e.target.value) })}
+            onChange={(e) => onChange({ phone: localPhone(e.target.value) })}
           />
         </div>
         {errors.phone ? (

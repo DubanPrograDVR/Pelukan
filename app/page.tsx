@@ -2,6 +2,8 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { Icon } from '@/components/Icon';
 import { Logo } from '@/components/Logo';
+import { ServiceIcon } from '@/components/ServiceIcon';
+import { PortraitTrain } from '@/components/site/PortraitTrain';
 import { Gallery } from '@/components/site/Gallery';
 import { Header } from '@/components/site/Header';
 import { Hours, NextFree } from '@/components/site/Live';
@@ -16,12 +18,25 @@ const FAQ: [string, string][] = [
   ['Mi perro se pone nervioso, ¿qué hago?', 'Escríbelo al reservar: si le asusta el secador o no le gusta que le toquen las patas, conviene saberlo antes.'],
 ];
 
+const STEPS: [string, string][] = [
+  ['Reservas tu hora', 'Eliges el servicio, el día y la hora desde el celular.'],
+  ['Te confirmamos', 'Claudia revisa la reserva y te escribe por WhatsApp.'],
+  ['Traes a tu perro', 'A la hora elegida, en Villa Bicentenario.'],
+  ['Lo retiras peinado', 'Te avisamos cuando esté listo.'],
+];
+
+const PREP = [
+  'Sácalo a pasear antes, así llega más tranquilo.',
+  'Que tenga sus vacunas al día.',
+  'Cuéntanos si tiene nudos, alergias o miedos.',
+];
+
 const externo = { target: '_blank', rel: 'noreferrer' };
 
 export default function Home() {
   return (
     <>
-      <a className="sr-only" href="#contenido">Saltar al contenido</a>
+      <a className="btn btn-sm skip" href="#contenido">Saltar al contenido</a>
       <Header />
       <main id="contenido">
         <section className={styles.hero}>
@@ -40,7 +55,7 @@ export default function Home() {
             </figure>
           </div>
         </section>
-        <div className="comb-edge" />
+        <div className={styles.train}><div className="comb-edge" /></div>
 
         <section id="servicios" className={`wrap ${styles.section} ${styles.split}`}>
           <div className={styles.head}>
@@ -51,15 +66,50 @@ export default function Home() {
             {services.map((s) => (
               <li key={s.id}>
                 <Link href={`/reservar?servicio=${s.id}`}>
-                  <span>
+                  <ServiceIcon service={s.id} size={36} />
+                  <div className={styles.serviceCopy}>
                     <h3>{s.name}</h3>
                     <p>{s.detail}</p>
-                  </span>
+                  </div>
                   <span className={styles.go}>Reservar <Icon name="right" /></span>
                 </Link>
               </li>
             ))}
           </ul>
+        </section>
+
+        <section id="visita" className={styles.journey}>
+          <div className={`wrap ${styles.journeyGrid}`}>
+            <div className={`${styles.head} ${styles.journeyHead}`}>
+              <h2>Tu visita, paso a paso</h2>
+              <p className="hint">Texto de ejemplo, por confirmar con el negocio.</p>
+            </div>
+            <figure className={`${styles.aboutPhoto} ${styles.journeyPhoto}`}>
+              <Image src="/fotos/real-26.jpg" alt="Luz, con moños rojos y pañuelo navideño, sobre la mesa de peluquería" fill sizes="(min-width: 56rem) 28rem, 100vw" />
+              <figcaption className="tag">Luz</figcaption>
+            </figure>
+            <div className={styles.journeyBody}>
+              <ol className={styles.steps}>
+                {STEPS.map(([title, detail]) => (
+                  <li key={title}>
+                    <strong>{title}</strong>
+                    <span>{detail}</span>
+                  </li>
+                ))}
+              </ol>
+              <div className={styles.head}>
+                <h3>Antes de venir</h3>
+                <ul className={styles.prep}>
+                  {PREP.map((tip) => (
+                    <li key={tip}>
+                      <Icon name="check" /> {tip}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <Link href="/reservar" className="btn btn-lg">Reservar hora</Link>
+            </div>
+          </div>
         </section>
 
         <section id="peluqueria" className={`wrap ${styles.section} ${styles.about}`}>
@@ -88,19 +138,15 @@ export default function Home() {
         </section>
 
         <section className={styles.seasons}>
-          <div className={`wrap ${styles.seasonsHead}`}>
+          <div className={`wrap ${styles.seasonsInner}`}>
+            <div className={styles.seasonsHead}>
             <h2>Cada temporada, un retrato con su nombre</h2>
             <a className={`btn ${styles.light}`} href={business.instagram} {...externo}>
               <Icon name="instagram" /> Ver en Instagram
             </a>
+            </div>
+            <PortraitTrain photos={portraits} />
           </div>
-          <ul className={styles.strip} tabIndex={0} aria-label="Retratos de temporada; desliza para ver más">
-            {portraits.map((p) => (
-              <li key={p.src}>
-                <Image src={p.src} alt={p.name ? `Retrato de temporada de ${p.name}` : 'Retrato de temporada de octubre'} fill sizes="(min-width: 56rem) 20rem, 70vw" />
-              </li>
-            ))}
-          </ul>
         </section>
 
         {beforeAfter.length > 0 && (

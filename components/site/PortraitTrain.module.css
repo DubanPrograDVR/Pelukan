@@ -1,0 +1,37 @@
+.rail {
+  display: flex;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  container-type: inline-size;
+}
+.sequence {
+  --gap: 0.875rem;
+  flex: none;
+  display: flex;
+  gap: var(--gap);
+  padding-inline-end: var(--gap);
+}
+.sequence li {
+  position: relative;
+  width: min(78cqw, 17rem);
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: var(--r-m);
+}
+.sequence img { object-fit: cover; }
+.controls { display: flex; align-items: center; gap: 0.5rem; margin-top: 1rem; }
+.controls button {
+  display: grid;
+  place-items: center;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+}
+.controls button:first-child { margin-inline-end: auto; padding-inline: 1rem; }
+@media (hover: hover) {
+  .controls button:hover { background: var(--blanco); color: var(--cafe); }
+}

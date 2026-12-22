@@ -4,10 +4,10 @@ import { useState } from 'react';
 import { ClientFields } from '@/components/ClientFields';
 import { Dialog } from '@/components/Dialog';
 import { SlotPicker } from '@/components/SlotPicker';
-import { createBooking, setStatus, validateClient, type ClientErrors } from '@/lib/actions';
+import { validateClient, type ClientErrors } from '@/lib/actions';
 import { services } from '@/lib/content';
-import { nowInChile } from '@/lib/dates';
-import { commit } from '@/lib/store';
+import { shortDate } from '@/lib/dates';
+import { addBooking } from '@/lib/store';
 import type { ClientData, DB, Now, ServiceId } from '@/lib/types';
 import styles from '@/app/admin/admin.module.css';
 
@@ -22,8 +22,9 @@ export function NewBookingDialog({ db, now, date = '', time = '', onClose, onSav
   const [client, setClient] = useState(EMPTY);
   const [errors, setErrors] = useState<ClientErrors>({});
   const [error, setError] = useState('');
+  const [saving, setSaving] = useState(false);
 
-  const save = (e: React.FormEvent<HTMLFormElement>) => {
+  const save = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const found = validateClient(client);
     setErrors(found);
@@ -33,13 +34,11 @@ export function NewBookingDialog({ db, now, date = '', time = '', onClose, onSav
       return setError('Faltan datos del cliente o del perro.');
     }
     if (!slot.time) return setError('Elige un día y una hora.');
-    const id = `${Date.now().toString(36)}a`;
-    const problem = commit((data) => {
-      const created = createBooking(data, { ...client, ...slot, serviceId }, nowInChile(), id);
-      return 'error' in created ? created : setStatus(created.db, id, 'confirmada');
-    });
+    setSaving(true);
+    const problem = await addBooking({ ...client, ...slot, serviceId });
+    setSaving(false);
     if (problem) return setError(problem);
-    onSaved(`Reserva de ${client.petName} guardada a las ${slot.time}.`);
+    onSaved(`Reserva de ${client.petName} guardada: ${shortDate(slot.date).toLowerCase()}, ${slot.time}.`);
     onClose();
   };
 
@@ -59,7 +58,7 @@ export function NewBookingDialog({ db, now, date = '', time = '', onClose, onSav
         <SlotPicker db={db} now={now} date={slot.date} time={slot.time} onPick={(d, t) => setSlot({ date: d, time: t })} />
         <ClientFields staff value={client} errors={errors} onChange={(patch) => setClient((c) => ({ ...c, ...patch }))} />
         {error && <p className="alert" role="alert">{error}</p>}
-        <button type="submit" className="btn btn-lg">Guardar reserva</button>
+        <button type="submit" className="btn btn-lg" disabled={saving}>Guardar reserva</button>
       </form>
     </Dialog>
   );

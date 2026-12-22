@@ -13,7 +13,13 @@ export type ClientData = {
 };
 
 export type NewBooking = ClientData & { date: string; time: string; serviceId: ServiceId };
-export type Booking = NewBooking & { id: string; status: BookingStatus; createdAt: string };
+export type Booking = NewBooking & {
+  id: string;
+  status: BookingStatus;
+  /** Minutos que ocupa. Queda fijo: cambiar la duración de los turnos no altera lo ya reservado. */
+  duration: number;
+  createdAt: string;
+};
 
 export type Settings = {
   /** Minutos que dura un turno. */
@@ -27,8 +33,16 @@ export type Settings = {
 /** Excepción de una fecha puntual sobre el horario habitual. */
 export type DayOverride = { closed?: boolean; slots?: string[]; blocked?: string[] };
 
-export type DB = { settings: Settings; overrides: Record<string, DayOverride>; bookings: Booking[] };
+/** Lo único que el sitio público necesita de una reserva: nombres y teléfonos se quedan en el panel. */
+export type Taken = Pick<Booking, 'date' | 'time' | 'duration' | 'status'>;
+export type Agenda<B extends Taken = Taken> = {
+  settings: Settings;
+  overrides: Record<string, DayOverride>;
+  bookings: B[];
+};
+export type DB = Agenda<Booking>;
 
-export type SlotState = 'disponible' | 'reservado' | 'bloqueado' | 'pasado';
-export type Slot = { time: string; state: SlotState; booking?: Booking };
+/** `cruzado`: la hora existe, pero topa con una reserva de otra hora. */
+export type SlotState = 'disponible' | 'reservado' | 'bloqueado' | 'cruzado' | 'pasado';
+export type Slot<B = Booking> = { time: string; state: SlotState; booking?: B };
 export type Now = { date: string; time: string };
