@@ -9,6 +9,8 @@
 - Pantallas chicas (320×568 y 390×664): el aviso de hora perdida y los errores al guardar quedan a la vista.
 - Horas al reservar, a 320×568, 360×560, 390×664 y 390×844: se ven todas al tocar un día, en la primera y la última semana
   del mes, y al elegir una la barra no tapa ninguna.
+- Aviso «Baja para ver las horas»: aparece a 667×280 y a 390×500 con letra al 130 %, lleva a la primera hora libre, se va al
+  bajar y no sale en un teléfono normal, con la hora ya elegida ni en un mes sin día elegido.
 - Administración → cliente: hora creada, eliminada o bloqueada y día bloqueado se reflejan.
 - Reservas: confirmar, reprogramar, finalizar, cancelar y anotar a mano.
 - Contraste de textos, nombres de controles y tamaño de toque, con un script; ahora también los bordes: 3,33:1 o más.

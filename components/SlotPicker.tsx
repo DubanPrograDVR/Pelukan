@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { daySlots, freeCount, isPast, lastMonth, nextFree } from '@/lib/availability';
 import { addMonths, longDate, monthGrid, monthName } from '@/lib/dates';
 import type { Agenda, Now } from '@/lib/types';
@@ -39,6 +39,28 @@ export function SlotPicker({ db, now, date, time, onPick }: Props) {
     onPick(d, t);
     requestAnimationFrame(() => panel.current?.scrollIntoView({ block: 'nearest' }));
   };
+
+  // En pantallas bajas o con letra grande las horas pueden quedar más abajo: se avisa hasta que se ven.
+  const [below, setBelow] = useState(false);
+  const firstFree = () => panel.current?.querySelector<HTMLButtonElement>('button:not(:disabled)');
+  const goToHours = () => {
+    firstFree()?.focus({ preventScroll: true });
+    firstFree()?.scrollIntoView({ block: 'center' });
+  };
+  useEffect(() => {
+    const target = firstFree();
+    if (!target || time) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      const seen = entry.intersectionRatio > 0.9;
+      setBelow(!seen && entry.boundingClientRect.top > 0);
+      if (seen) observer.disconnect();
+    }, { threshold: 0.95 });
+    observer.observe(target);
+    return () => {
+      observer.disconnect();
+      setBelow(false);
+    };
+  }, [day, month, time]);
 
   const times = (
     <div key={`horas-${day}`} ref={panel} className={styles.times} style={{ '--col': weeks.flat().indexOf(day) % 7 } as CSSProperties}>
@@ -119,6 +141,13 @@ export function SlotPicker({ db, now, date, time, onPick }: Props) {
           </p>
         </div>
       </div>
+      {below && (
+        <div className={styles.hint}>
+          <button type="button" onClick={goToHours}>
+            Baja para ver las horas <Icon name="down" />
+          </button>
+        </div>
+      )}
     </div>
   );
 }

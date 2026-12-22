@@ -59,6 +59,34 @@
 }
 .times h3 { font-size: 1.1rem; }
 
+/* Flota abajo sin ocupar lugar. Espera un poco, para no asomarse mientras la página se acomoda. */
+.hint {
+  position: sticky;
+  bottom: calc(1rem + env(safe-area-inset-bottom));
+  z-index: 4;
+  display: grid;
+  justify-items: center;
+  align-content: end;
+  height: 0;
+  animation: hint 240ms 600ms var(--ease-out) backwards;
+}
+@keyframes hint { from { opacity: 0; transform: translateY(1rem); } }
+.hint button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0.4rem 1.1rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--hondo);
+  color: var(--blanco);
+  font-weight: 700;
+  box-shadow: var(--sombra);
+}
+.hint svg { animation: nudge 900ms 900ms ease-in-out 4; }
+@keyframes nudge { 50% { transform: translateY(5px); } }
+
 .slots { display: grid; grid-template-columns: repeat(auto-fill, minmax(5rem, 1fr)); gap: 0.5rem; }
 .slot {
   display: grid;

@@ -29,6 +29,8 @@ El local en pantalla: pared celeste, café del logo, el peine como firma y cada 
 - Un toque elige servicio y avanza; el primer día con horas viene seleccionado.
 - Las horas se abren justo debajo de la semana del día tocado, con una punta que lo señala; con ancho suficiente van al
   costado. Las semanas que ya pasaron no se muestran, y la barra «Continuar» aparece en el celular recién al elegir la hora.
+- Si la primera hora libre queda fuera de la pantalla (celular bajo o de lado, letra grande), flota el aviso «Baja para ver
+  las horas». Su flecha rebota cuatro veces, al tocarlo lleva a esa hora y se va apenas se ve; si todo cabe, no aparece.
 - Campos grandes, teclado correcto en cada uno, errores junto al campo y con solución.
 - En escritorio la reserva muestra el resumen al costado; en el celular, una línea arriba.
 - Botón «Reservar hora» fijo abajo en el celular.
