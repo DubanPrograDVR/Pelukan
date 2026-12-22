@@ -1,0 +1,26 @@
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem; width: 100%; }
+.photo {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--r-m);
+  background: var(--gris-fondo);
+}
+.photo img { object-fit: cover; transition: transform 400ms var(--ease-out); }
+@media (hover: hover) { .photo:hover img { transform: scale(1.04); } }
+
+.viewer { display: grid; gap: 0.75rem; }
+.large { position: relative; aspect-ratio: 1; max-height: 60dvh; width: 100%; overflow: hidden; border-radius: var(--r-m); }
+.large img { object-fit: contain; }
+.arrows { display: flex; justify-content: space-between; gap: 0.5rem; }
+
+@media (min-width: 56rem) {
+  .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; }
+  /* La primera foto manda: rompe la cuadrícula pareja. */
+  .grid li:first-child { grid-column: span 2; grid-row: span 2; }
+  .grid li:first-child .photo { height: 100%; aspect-ratio: auto; }
+}

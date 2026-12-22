@@ -1,0 +1,15 @@
+.next {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 3rem;
+  max-width: 100%;
+  color: var(--hondo);
+  text-underline-offset: 0.25em;
+}
+.next:global(.skeleton) { width: 18rem; background: rgb(255 255 255 / 0.6); }
+
+.hours { margin: 0; font-variant-numeric: tabular-nums; }
+.hours div { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; padding: 0.7rem 0; border-bottom: 1px solid var(--linea); }
+.hours dt { font-weight: 700; }
+.hours dd { margin: 0; text-align: right; font: 700 1.05rem var(--display); }

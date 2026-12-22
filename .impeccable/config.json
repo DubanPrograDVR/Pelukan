@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "border-accent-on-rounded",
+        "value": "*",
+        "files": [
+          "app/reservar/reservar.module.css"
+        ],
+        "createdAt": "2026-12-22T03:21:18.514Z",
+        "reason": "Claude triage: false positive. The 7px top border is the spine of the comb-shaped booking progress bar (logo motif), not an accent on a card."
+      }
+    ]
+  }
+}

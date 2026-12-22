@@ -1,0 +1,53 @@
+.header { position: sticky; top: 0; z-index: 20; background: var(--celeste); border-bottom: 1px solid rgb(60 42 20 / 0.12); }
+.bar { display: flex; align-items: center; gap: 0.75rem; min-height: 4.25rem; }
+.brand { margin-right: auto; color: var(--cafe); text-decoration: none; }
+
+.nav {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  display: grid;
+  padding: 0.5rem 1.25rem 1rem;
+  background: var(--celeste);
+  box-shadow: var(--sombra);
+  transform-origin: top;
+  transition: opacity 180ms var(--ease-out), translate 180ms var(--ease-out), visibility 180ms;
+}
+.nav[data-open='false'] { visibility: hidden; opacity: 0; translate: 0 -0.5rem; }
+.nav a { padding: 0.8rem 0; font: 700 1.15rem var(--display); text-decoration: none; }
+
+.dock {
+  position: fixed;
+  z-index: 15;
+  inset: auto 0 0;
+  display: flex;
+  gap: 0.6rem;
+  padding: 0.75rem 1rem calc(0.75rem + env(safe-area-inset-bottom));
+  background: var(--blanco);
+  box-shadow: var(--sombra);
+  transition: translate 240ms var(--ease-out);
+}
+.dock[data-show='false'] { translate: 0 110%; }
+.dock > :first-child { flex: 1; }
+.dock :global(.btn-icon) { width: 3.5rem; padding: 0; }
+
+/* En el celular la acción está en la portada y en la barra inferior. */
+.bar .cta { display: none; }
+
+@media (min-width: 56rem) {
+  .bar .cta { display: inline-flex; white-space: nowrap; }
+  .nav, .nav[data-open='false'] {
+    position: static;
+    display: flex;
+    gap: 1.75rem;
+    padding: 0;
+    visibility: visible;
+    opacity: 1;
+    translate: none;
+    box-shadow: none;
+  }
+  .nav a { font: 700 1rem var(--body); }
+  .nav a:hover { text-decoration: underline; }
+  .toggle, .dock { display: none; }
+}

@@ -1,0 +1,98 @@
+.page { min-height: 100dvh; background: var(--blanco); }
+
+.top { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.75rem 1rem; background: var(--celeste); color: var(--cafe); }
+.exit { display: inline-flex; align-items: center; min-height: 2.75rem; padding-inline: 0.5rem; font-weight: 700; }
+
+.layout { width: min(64rem, 100% - 2rem); margin-inline: auto; display: grid; grid-template-columns: minmax(0, 1fr); gap: 3rem; }
+.main { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; align-content: start; padding-block: 1rem 2rem; }
+.aside { display: none; }
+
+/* El avance es el peine del logo: cada paso llena seis dientes. */
+.comb { display: grid; grid-template-columns: repeat(24, minmax(0, 1fr)); gap: 3px; border-top: 7px solid var(--cafe); border-radius: 6px 6px 0 0; }
+.comb span { height: 16px; border-radius: 0 0 6px 6px; background: var(--linea); transform-origin: top; transform: scaleY(0.6); transition: transform 260ms var(--ease-out), background-color 260ms; }
+.comb span[data-on='true'] { background: var(--cafe); transform: none; }
+
+.title { display: grid; gap: 0.25rem; }
+.title h1 { font-size: clamp(1.6rem, 1.2rem + 1.8vw, 2.25rem); }
+.title h1:focus { outline: none; }
+.sofar { color: var(--hondo); font-weight: 700; }
+
+.step { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; animation: enter 240ms var(--ease-out); }
+@keyframes enter { from { opacity: 0; transform: translateX(14px); } }
+
+.services { border-top: 2px solid var(--cafe); }
+.services li { border-bottom: 1px solid var(--linea); }
+.services button {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.1rem 0.75rem;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  transition: background-color 160ms ease, transform 140ms var(--ease-out);
+}
+.services button:active { transform: scale(0.99); }
+.services button > span { display: grid; gap: 0.15rem; }
+.services strong { font: 700 1.35rem var(--display); }
+.services span span { color: var(--suave); }
+.services button[aria-pressed='true'] { background: var(--celeste); }
+.services svg { flex: none; }
+@media (hover: hover) { .services button:hover { background: var(--celeste-suave); } }
+
+.form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
+
+/* La acción principal queda siempre al alcance del pulgar. */
+.actions {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  display: grid;
+  gap: 0.4rem;
+  margin-inline: -1rem;
+  padding: 0.75rem 1rem calc(0.75rem + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--linea);
+  background: var(--blanco);
+  text-align: center;
+}
+.actions p { font-weight: 700; color: var(--hondo); }
+
+.review { margin: 0; border-top: 2px solid var(--cafe); }
+.review > div { display: grid; grid-template-columns: 1fr auto; gap: 0 1rem; padding: 0.9rem 0; border-bottom: 1px solid var(--linea); }
+.review dt { grid-column: 1; font-size: 0.95rem; color: var(--suave); }
+.review dd { margin: 0; grid-column: 1; display: grid; font-weight: 700; font-size: 1.1rem; overflow-wrap: anywhere; }
+.review dd:last-child { grid-column: 2; grid-row: 1 / span 2; align-self: center; }
+.review dd :global(.hint) { font-weight: 400; }
+
+.spinner { width: 1.1rem; height: 1.1rem; border: 3px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: spin 600ms linear infinite; }
+@keyframes spin { to { rotate: 1turn; } }
+
+.loading { display: grid; gap: 1rem; width: min(40rem, 100% - 2rem); margin: 2rem auto; }
+
+.success { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 1.25rem; width: min(32rem, 100% - 2rem); margin-inline: auto; padding-block: 2.5rem; text-align: center; }
+.success h1 { font-size: clamp(1.75rem, 1.3rem + 2vw, 2.5rem); overflow-wrap: anywhere; }
+.success h1:focus { outline: none; }
+.check { width: 6rem; height: 6rem; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.check circle { fill: var(--celeste); animation: pop 360ms var(--ease-out) backwards; transform-origin: center; }
+.check path { stroke: var(--cafe); stroke-width: 7; stroke-dasharray: 60; animation: draw 420ms 180ms var(--ease-out) backwards; }
+@keyframes pop { from { opacity: 0; transform: scale(0.85); } }
+@keyframes draw { from { stroke-dashoffset: 60; } }
+.ticket { display: grid; justify-items: center; gap: 0.35rem; width: 100%; padding: 1.5rem 1rem; border-radius: var(--r-l); background: var(--celeste-suave); }
+.ticketDay { font-weight: 700; }
+.ticketTime { font: 700 3.5rem/1.1 var(--display); font-variant-numeric: tabular-nums; }
+.successActions { display: grid; gap: 0.6rem; width: 100%; }
+
+@media (min-width: 60rem) {
+  .layout { grid-template-columns: minmax(0, 1fr) 18rem; }
+  .main { padding-top: 2rem; }
+  .aside { display: grid; gap: 1rem; align-content: start; position: sticky; top: 1.5rem; height: fit-content; margin-top: 2rem; padding: 1.25rem; border-radius: var(--r-l); background: var(--celeste-suave); }
+  .asidePhoto { position: relative; aspect-ratio: 1; overflow: hidden; border-radius: var(--r-m); }
+  .asidePhoto img { object-fit: cover; }
+  .aside dl { margin: 0; display: grid; gap: 0.75rem; }
+  .aside dt { font-size: 0.9rem; color: var(--suave); }
+  .aside dd { margin: 0; font-weight: 700; overflow-wrap: anywhere; }
+  .actions { position: static; margin: 0; padding: 1rem 0 0; grid-template-columns: 1fr auto; align-items: center; text-align: left; }
+  .actions button { grid-column: 2; }
+}

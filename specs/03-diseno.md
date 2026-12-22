@@ -1,0 +1,29 @@
+# 3. Diseño
+
+## Idea
+El local en pantalla: pared celeste, café del logo, el peine como firma y cada perro con su chapita.
+
+## Color (tema claro: se usa de día, en el celular)
+- Café `#3c2a14`: texto y acciones principales.
+- Turquesa `#5c9f99` (franja del logo): acentos grandes. `#22605a` para texto y bordes.
+- Celeste `#d3eaed`: campos completos (portada, galería, reserva).
+- Blanco. Estados: verde libre, rojo reservado, gris rayado bloqueado; siempre con texto, nunca solo color.
+
+## Tipografía
+- Títulos: Quicksand 700, la misma voz redondeada del logo.
+- Texto: Atkinson Hyperlegible Next, pensada para leerse sin esfuerzo.
+
+## Firma
+- Peine: borde dentado entre campos y avance de la reserva (los dientes se llenan).
+- Chapita redonda con el nombre real del perro sobre las fotos.
+
+## Movimiento (criterios de Emil Kowalski)
+- Presión: `scale(.97)` en 140 ms. Entradas: `cubic-bezier(.23,1,.32,1)`, 180–260 ms.
+- Un solo momento de celebración: el visto bueno al reservar.
+- En administración, casi nada se anima (uso repetido). `prefers-reduced-motion` quita desplazamientos.
+
+## UX
+- Un toque elige servicio y avanza; el primer día con horas viene seleccionado.
+- Campos grandes, teclado correcto en cada uno, errores junto al campo y con solución.
+- En escritorio la reserva muestra el resumen al costado; en el celular, una línea arriba.
+- Botón «Reservar hora» fijo abajo en el celular.
